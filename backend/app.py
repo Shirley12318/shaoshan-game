@@ -18,7 +18,7 @@ def create_app():
     data_dir = os.path.join(base_dir, 'data')
     os.makedirs(data_dir, exist_ok=True)
     db_path = os.path.join(data_dir, 'shaoshan.db')
-    db_uri = f'sqlite:///{db_path}'
+    db_uri = f'sqlite:///{db_path}'  # 注意 f-string 中的 {db_path} 用花括号括起来
 
     engine = create_engine(db_uri)
     db_session.registry.clear()
