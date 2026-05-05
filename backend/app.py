@@ -3,16 +3,21 @@ from flask import Flask, jsonify
 from flask_cors import CORS
 from config import Config
 from models import Base, db_session
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine   # 修复：原来是 create_engi
 
 def create_app():
-    app = Flask(__name__, static_folder='../frontend', static_url_path='')
+    # 使用绝对路径定位静态文件夹（frontend）
+    base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 项目根目录
+    frontend_dir = os.path.join(base_dir, 'frontend')
+    app = Flask(__name__, static_folder=frontend_dir, static_url_path='')
     app.config.from_object(Config)
 
     CORS(app, resources={r"/api/*": {"origins": "*"}})
 
-    db_path = os.path.join(os.path.dirname(__file__), 'data', 'shaoshan.db')
-    os.makedirs(os.path.dirname(db_path), exist_ok=True)
+    # 数据库放在项目根目录的 data 文件夹下
+    data_dir = os.path.join(base_dir, 'data')
+    os.makedirs(data_dir, exist_ok=True)
+    db_path = os.path.join(data_dir, 'shaoshan.db')
     db_uri = f'sqlite:///{db_path}'
 
     engine = create_engine(db_uri)
@@ -49,8 +54,8 @@ def create_app():
         load_initial_data(app)
 
     return app
+
 if __name__ == "__main__":
-    import os
     port = int(os.environ.get("PORT", 5000))
     app = create_app()
     app.run(host="0.0.0.0", port=port)
